@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Receipt - Cash App</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    @font-face {
+      font-family: "CashMarket";
+      font-style: normal;
+      src: url(font/CashSans.ttf);
+      font-display: swap;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      min-height: 100%;
+      font-family: "CashMarket", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #000000;
+      color: #ffffff;
+    }
+    body {
+      overflow-x: hidden;
+    }
+    .receipt-container {
+      max-width: 450px;
+      width: 100%;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .notification {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: #121212;
+      border-radius: 20px;
+      padding: 14px 16px;
+      border: 1px solid #1f1f1f;
+      color: #ffffff;
+    }
+    .notification-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background-color: #1f7a1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .notification-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .notification-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .notification-subtitle {
+      font-size: 13px;
+      color: #c7c7c7;
+    }
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background-color: #1f7a1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px auto 0;
+      font-size: 34px;
+      color: #ffffff;
+    }
+    .message {
+      text-align: center;
+      margin-top: 18px;
+    }
+    .message-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .message-subtitle {
+      margin-top: 10px;
+      font-size: 22px;
+      color: #d9d9d9;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: auto;
+    }
+    .action-btn {
+      border: none;
+      border-radius: 28px;
+      padding: 18px 0;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn.receipt {
+      background-color: #2f2f2f;
+      color: #ffffff;
+    }
+    .action-btn.done {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .footer-note {
+      text-align: center;
+      color: #777777;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-container">
+    <div class="notification">
+      <div class="notification-icon">
+        <i class="fas fa-dollar-sign"></i>
+      </div>
+      <div class="notification-text">
+        <div class="notification-title">Cash App</div>
+        <div class="notification-subtitle" id="notification-subtitle">You paid willi0m82 $1,500.</div>
+      </div>
+    </div>
+
+    <div class="success-icon">
+      <i class="fas fa-check"></i>
+    </div>
+
+    <div class="message">
+      <div class="message-title">You sent <span id="sent-amount">$0.00</span> to</div>
+      <div class="message-subtitle" id="sent-recipient">Recipient</div>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn receipt" id="receipt-btn">Receipt</button>
+      <button class="action-btn done" id="done-btn">Done</button>
+    </div>
+
+    <div class="footer-note">Tap Done to return to the home screen.</div>
+  </div>
+
+  <script>
+    const sentAmount = document.getElementById('sent-amount');
+    const sentRecipient = document.getElementById('sent-recipient');
+    const notificationSubtitle = document.getElementById('notification-subtitle');
+    const receiptBtn = document.getElementById('receipt-btn');
+    const doneBtn = document.getElementById('done-btn');
+
+    function deductBalance() {
+      const amount = parseFloat(localStorage.getItem('paymentAmount')) || 0;
+      let currentBalance = parseFloat(localStorage.getItem('cashBalance')) || 991350;
+      const newBalance = Math.max(0, currentBalance - amount);
+      localStorage.setItem('cashBalance', newBalance.toString());
+    }
+
+    function loadReceiptDetails() {
+      const amount = localStorage.getItem('paymentAmount');
+      const contact = JSON.parse(localStorage.getItem('selectedContact'));
+      const note = localStorage.getItem('paymentNote');
+
+      deductBalance();
+
+      const amountText = amount ? `$${parseFloat(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : '$0.00';
+      sentAmount.textContent = amountText;
+      notificationSubtitle.textContent = `You sent ${amountText} ${contact ? contact.handle : '$recipient'}.`;
+      sentRecipient.textContent = contact ? contact.name || contact.handle : 'Recipient';
+    }
+
+    receiptBtn.addEventListener('click', () => {
+      alert('Receipt action not implemented yet.');
+    });
+    doneBtn.addEventListener('click', () => {
+      localStorage.removeItem('paymentAmount');
+      localStorage.removeItem('selectedContact');
+      localStorage.removeItem('paymentNote');
+      window.location.href = 'pay.html';
+    });
+
+    document.addEventListener('DOMContentLoaded', loadReceiptDetails);
+  </script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pay - Cash App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <style>
+      @font-face {
+        font-family: "CashMarket";
+        font-style: normal;
+        src: url(font/CashSans.ttf);
+        font-display: swap;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html, body {
+        height: 100%;
+        overflow: hidden;
+        font-family: "CashMarket", -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      body {
+        background-color: #000000;
+        color: #ffffff;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .contact-pay-container {
+        max-width: 450px;
+        width: 100%;
+        height: 100%;
+        margin: 0 auto;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        position: relative;
+      }
+      /* Header */
+      .contact-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 18px;
+        background-color: #000000;
+        flex-shrink: 0;
+      }
+      .close-btn {
+        background: none;
+        border: none;
+        color: #ffffff;
+        font-size: 24px;
+        cursor: pointer;
+        padding: 0;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .header-amount {
+        flex: 1;
+        text-align: center;
+        color: #888888;
+        font-size: 14px;
+      }
+      .empty-space {
+        width: 36px;
+      }
+      /* Main Content */
+      .contact-main {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0 18px;
+      }
+      .amount-heading {
+        font-size: 32px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 8px;
+        margin-top: 15px;
+      }
+      .amount-subtext {
+        color: #666666;
+        font-size: 28px;
+        margin-bottom: 25px;
+      }
+      /* Search Box */
+      .search-container {
+        margin-bottom: 25px;
+      }
+      .search-box {
+        background-color: #222222;
+        border: none;
+        border-radius: 24px;
+        padding: 12px 16px;
+        width: 100%;
+        color: #ffffff;
+        font-size: 16px;
+        font-family: inherit;
+      }
+      .search-box::placeholder {
+        color: #666666;
+      }
+      .search-box:focus {
+        outline: none;
+        background-color: #2a2a2a;
+      }
+      /* Suggested Contacts */
+      .suggested-label {
+        color: #666666;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+      }
+      .contacts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        flex-grow: 1;
+        overflow-y: auto;
+        padding-right: 8px;
+      }
+      .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+      .contact-item:active {
+        opacity: 0.7;
+      }
+      .contact-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: #333333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #ffffff;
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+      .contact-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .contact-info {
+        flex: 1;
+      }
+      .contact-name {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .contact-handle {
+        color: #888888;
+        font-size: 14px;
+      }
+      /* Footer */
+      .contact-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        padding: 20px 18px;
+        gap: 12px;
+      }
+      .done-btn {
+        background-color: #007AFF;
+        color: #ffffff;
+        border: none;
+        border-radius: 20px;
+        padding: 10px 24px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-family: inherit;
+      }
+      .done-btn:active {
+        background-color: #0051D5;
+      }
+      .done-btn:disabled {
+        background-color: #444444;
+        cursor: default;
+      }
+      /* Scrollbar Styling */
+      .contacts-list::-webkit-scrollbar {
+        width: 4px;
+      }
+      .contacts-list::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .contacts-list::-webkit-scrollbar-thumb {
+        background: #444444;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="contact-pay-container">
+      <header class="contact-header">
+        <button class="close-btn" id="close-btn">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="header-amount" id="header-amount">Pay $0</div>
+        <div class="empty-space"></div>
+      </header>
+
+      <main class="contact-main">
+        <h1 class="amount-heading">Pay <span id="main-amount">$0</span></h1>
+        <div class="amount-subtext">to</div>
+
+        <div class="search-container">
+          <input 
+            type="text" 
+            class="search-box" 
+            id="search-box" 
+            placeholder="Name, $Cashtag, Phone, Email"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="suggested-label">SUGGESTED</div>
+        <div class="contacts-list" id="contacts-list">
+          <!-- Contacts will be dynamically added here -->
+        </div>
+      </main>
+
+      <footer class="contact-footer">
+        <button class="done-btn" id="done-btn" disabled>Done</button>
+      </footer>
+    </div>
+
+    <script>
+      const closeBtn = document.getElementById('close-btn');
+      const doneBtn = document.getElementById('done-btn');
+      const searchBox = document.getElementById('search-box');
+      const contactsList = document.getElementById('contacts-list');
+      const mainAmount = document.getElementById('main-amount');
+      const headerAmount = document.getElementById('header-amount');
+
+      // Sample contacts data with realistic cashtags
+      const allContacts = [
+        { id: 1, name: 'Valeria Martin', handle: '$valeria', avatar: 'V' },
+        { id: 2, name: 'Dexter Ferguson', handle: '$dexter', avatar: 'D' },
+        { id: 3, name: 'Vene Avila', handle: '$veneA', avatar: 'V' },
+        { id: 4, name: 'James Anderson', handle: '$jamesand23', avatar: 'J' },
+        { id: 5, name: 'Emma Wilson', handle: '$emmaw_', avatar: 'E' },
+        { id: 6, name: 'Marcus Johnson', handle: '$mjay88', avatar: 'M' },
+        { id: 7, name: 'Sofia Garcia', handle: '$sofia_g', avatar: 'S' },
+        { id: 8, name: 'Alex Rodriguez', handle: '$alexrod', avatar: 'A' },
+        { id: 9, name: 'Olivia Brown', handle: '$liviab_', avatar: 'O' },
+        { id: 10, name: 'Ryan Taylor', handle: '$ryantay', avatar: 'R' },
+        { id: 11, name: 'Isabella Lee', handle: '$bella_lee', avatar: 'I' },
+        { id: 12, name: 'Lucas Martinez', handle: '$lucasm92', avatar: 'L' },
+      ];
+
+      let selectedContact = null;
+      let paymentAmount = '$0';
+
+      function getPaymentAmount() {
+        const amount = localStorage.getItem('paymentAmount');
+        if (amount) {
+          paymentAmount = `$${parseFloat(amount).toLocaleString('en-US')}`;
+          mainAmount.textContent = paymentAmount;
+          headerAmount.textContent = `Pay ${paymentAmount}`;
+        }
+      }
+
+      function renderContacts(contacts) {
+        contactsList.innerHTML = '';
+        contacts.forEach(contact => {
+          const contactDiv = document.createElement('div');
+          contactDiv.className = 'contact-item';
+          contactDiv.innerHTML = `
+            <div class="contact-avatar">${contact.avatar}</div>
+            <div class="contact-info">
+              <div class="contact-name">${contact.name}</div>
+              <div class="contact-handle">${contact.handle}</div>
+            </div>
+          `;
+          contactDiv.addEventListener('click', () => selectContact(contact, contactDiv));
+          contactsList.appendChild(contactDiv);
+        });
+      }
+
+      function selectContact(contact, element) {
+        // Remove previous selection
+        document.querySelectorAll('.contact-item').forEach(item => {
+          item.style.opacity = '1';
+          item.style.backgroundColor = 'transparent';
+        });
+        
+        // Highlight selected contact
+        element.style.backgroundColor = '#1a1a1a';
+        selectedContact = contact;
+        doneBtn.disabled = false;
+      }
+
+      function createQuerySuggestion(query) {
+        const normalized = query.trim();
+        if (!normalized) return null;
+
+        const handle = normalized.startsWith('$') ? normalized : `$${normalized}`;
+        return {
+          id: 'query',
+          name: normalized,
+          handle,
+          avatar: normalized.charAt(0).toUpperCase(),
+          isQuery: true,
+        };
+      }
+
+      function filterContacts(query) {
+        const lowerQuery = query.toLowerCase().trim();
+        const querySuggestion = createQuerySuggestion(query);
+
+        const exactMatches = [];
+        const startsWithMatches = [];
+        const partialMatches = [];
+        const otherContacts = [];
+
+        allContacts.forEach(contact => {
+          const nameLower = contact.name.toLowerCase();
+          const handleLower = contact.handle.toLowerCase();
+          const normalizedQueryHandle = lowerQuery.startsWith('$') ? lowerQuery : `$${lowerQuery}`;
+
+          if (nameLower === lowerQuery || handleLower === lowerQuery || handleLower === normalizedQueryHandle) {
+            exactMatches.push(contact);
+          } else if (nameLower.startsWith(lowerQuery) || handleLower.startsWith(lowerQuery) || handleLower.startsWith(normalizedQueryHandle)) {
+            startsWithMatches.push(contact);
+          } else if (nameLower.includes(lowerQuery) || handleLower.includes(lowerQuery)) {
+            partialMatches.push(contact);
+          } else {
+            otherContacts.push(contact);
+          }
+        });
+
+        const results = [];
+        if (querySuggestion) {
+          const duplicate = exactMatches.some(contact => contact.handle.toLowerCase() === querySuggestion.handle.toLowerCase());
+          if (!duplicate) {
+            results.push(querySuggestion);
+          }
+        }
+        results.push(...exactMatches, ...startsWithMatches, ...partialMatches);
+
+        function shuffleArray(array) {
+          const shuffled = [...array];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return shuffled;
+        }
+
+        const maxSuggest = 5;
+        const remaining = shuffleArray(otherContacts).slice(0, Math.max(0, maxSuggest - results.length));
+        results.push(...remaining);
+
+        if (results.length === 0) {
+          renderContacts(allContacts.slice(0, maxSuggest));
+        } else {
+          renderContacts(results);
+        }
+      }
+
+      searchBox.addEventListener('input', (e) => {
+        const query = e.target.value.trim();
+        if (query) {
+          filterContacts(query);
+        } else {
+          renderContacts(allContacts);
+        }
+      });
+
+      closeBtn.addEventListener('click', () => {
+        window.history.back();
+      });
+
+      doneBtn.addEventListener('click', () => {
+        if (selectedContact) {
+          localStorage.setItem('selectedContact', JSON.stringify(selectedContact));
+          localStorage.setItem('paymentAmount', paymentAmount.replace('$', ''));
+          window.location.href = 'confirmation.html';
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        getPaymentAmount();
+        renderContacts(allContacts);
+      });
+    </script>
+  </body>
+</html>
